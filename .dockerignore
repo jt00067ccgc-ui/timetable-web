@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+vendor/
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+flask_session/
+uploads/
+exports/
+logs/
+storage/db/
+storage/jobs/
+storage/profile_images/

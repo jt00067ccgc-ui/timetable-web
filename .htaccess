@@ -1,0 +1,6 @@
+# Huwag payagan ang direktang access sa mga private na folder
+Options -Indexes
+RedirectMatch 403 ^/?(.*/)?(storage|engine|includes)/
+<Files "config.php">
+    Require all denied
+</Files>

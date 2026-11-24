@@ -8,7 +8,7 @@ ENV PATH="/opt/venv/bin:${PATH}" \
 WORKDIR /var/www/html
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libsqlite3-dev python3 python3-venv \
+    && apt-get install -y --no-install-recommends libsqlite3-dev python3 python3-venv unzip \
     && docker-php-ext-install pdo_sqlite \
     && a2enmod rewrite \
     && sed -i 's/^Listen 80$/Listen 10000/' /etc/apache2/ports.conf \

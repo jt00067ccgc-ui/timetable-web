@@ -41,13 +41,11 @@ The website imports instructor and schedule Excel files, generates timetables, r
 
 The initial configuration in `config.php` uses a population and generation count of 60 for faster runs. Set either value to `0` to use the engine's default parameters.
 
-## Deploy to Render
+## No-cost hosting
 
-The repository includes a Docker image and Render Blueprint for the PHP site and Python scheduling worker. In Render, choose **New > Blueprint**, connect `jt00067ccgc-ui/timetable-web`, and approve the paid web-service plan and persistent disk shown by the Blueprint. It deploys in Singapore with a 1 GB disk mounted at `storage/`; this keeps the SQLite database, profile images, and generated schedules across deploys.
+This app needs a Linux server that can run PHP, Python background processes, and persistent local storage. Oracle Cloud's Always Free tier offers an ARM VM (up to 2 OCPUs and 12 GB RAM) and block storage within its free limits. Availability depends on the selected home region, and idle instances may be reclaimed.
 
-The app uses SQLite and local files, so keep it to one service instance. After the first deploy, create an account from the website. To create an administrator, open the service shell in Render and run `php create_admin.php`.
-
-Render's web-service and disk charges are separate from GitHub. Check the current estimate in Render before confirming service creation.
+Oracle requires a credit/debit card for identity verification at signup; it says the card is not charged unless the account is upgraded. Only create resources explicitly marked **Always Free**, and do not upgrade the account if you want to avoid charges. A Linux VM also requires server setup and secure HTTPS configuration before accepting user logins.
 
 ## Create an administrator
 

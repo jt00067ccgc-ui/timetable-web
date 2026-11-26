@@ -43,6 +43,27 @@ function db(): PDO {
         summary TEXT,
         created_at TEXT
     )");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS schedule_free_uses (
+        user_id INTEGER PRIMARY KEY,
+        used_at TEXT NOT NULL
+    )");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS simulated_schedule_payments (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        amount INTEGER NOT NULL,
+        currency TEXT NOT NULL DEFAULT 'PHP',
+        created_at TEXT NOT NULL,
+        used_at TEXT,
+        job_id TEXT
+    )");
+    $paymentColumns = array_column($pdo->query('PRAGMA table_info(simulated_schedule_payments)')->fetchAll(), 'name');
+    if (!in_array('currency', $paymentColumns, true)) {
+        $pdo->exec("ALTER TABLE simulated_schedule_payments ADD COLUMN currency TEXT NOT NULL DEFAULT 'PHP'");
+    } else {
+        $pdo->exec("UPDATE simulated_schedule_payments SET amount = 150, currency = 'PHP' WHERE currency = 'USD'");
+    }
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_simulated_schedule_payments_available
+        ON simulated_schedule_payments (user_id, used_at, id)');
     $pdo->exec("CREATE TABLE IF NOT EXISTS user_preferences (
         user_id INTEGER PRIMARY KEY,
         theme TEXT NOT NULL DEFAULT 'light',
@@ -164,6 +185,9 @@ function db(): PDO {
             throw $ex;
         }
     }
+    $pdo->exec("INSERT OR IGNORE INTO schedule_free_uses (user_id, used_at)
+        SELECT user_id, COALESCE(MIN(created_at), datetime('now'))
+        FROM jobs GROUP BY user_id");
     $pdo->exec('DROP TABLE IF EXISTS pending_registrations');
     return $pdo;
 }

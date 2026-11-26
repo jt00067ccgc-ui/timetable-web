@@ -61,8 +61,45 @@ render_head('Generate Schedule', $user, 'home');
       <button class="btn btn-ghost" id="resetBtn" type="button">Clear files</button>
       <span class="muted" id="runHint">Add both file types to generate a schedule.</span>
     </div>
+    <p class="muted small">Your first schedule generation is free. Each generation after that costs ₱150.</p>
     <div class="alert alert-danger" id="importError" hidden role="alert"></div>
   </section>
+
+  <div class="payment-overlay" id="paymentOverlay" hidden>
+    <section class="modal-box small payment-dialog" role="dialog" aria-modal="true" aria-labelledby="paymentTitle" aria-describedby="paymentNotice">
+      <div class="modal-head">
+        <h2 id="paymentTitle">Payment required</h2>
+        <button class="icon-btn" id="paymentClose" type="button" aria-label="Close payment panel">×</button>
+      </div>
+      <div class="modal-body">
+        <p>Generate one more schedule for <strong id="paymentAmount">₱150</strong>.</p>
+        <div class="payment-methods" aria-label="Payment option graphics">
+          <span class="payment-provider gcash">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
+            <strong>GCash</strong>
+          </span>
+          <span class="payment-provider maya">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
+            <strong>Maya</strong>
+          </span>
+        </div>
+        <div class="payment-qr" aria-label="Payment QR graphic preview">
+          <svg viewBox="0 0 168 168" aria-hidden="true">
+            <rect width="168" height="168" fill="#fff"/>
+            <g fill="#172b43">
+              <path d="M12 12h42v42H12zm9 9v24h24V21zM114 12h42v42h-42zm9 9v24h24V21zM12 114h42v42H12zm9 9v24h24v-24z"/>
+              <path d="M66 12h12v12H66zm18 0h12v24H84zm-18 18h12v12H66zm18 12h12v12H84zm18-18h6v12h-6zM60 60h12v12H60zm18 0h12v12H78zm18 0h12v12H96zm18 0h12v12h-12zm18 0h12v12h-12zM12 66h12v12H12zm18 0h12v12H30zm24 0h6v12h-6zm-42 18h12v12H12zm18 0h18v12H30zm24 0h12v12H54zm18 0h12v12H72zm18 0h12v12H90zm18 0h12v12h-12zm18 0h12v12h-12zm18 0h12v12h-12zM60 102h12v12H60zm18 0h12v12H78zm18 0h12v12H96zm18 0h12v12h-12zm18 0h12v12h-12zM66 120h12v12H66zm18 0h12v24H84zm18 0h12v12h-12zm18 18h12v12h-12zm18-18h12v24h-12z"/>
+            </g>
+          </svg>
+        </div>
+        <p class="muted small payment-notice" id="paymentNotice">No real payment is processed.</p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="paymentCancel" type="button">Cancel</button>
+          <button class="btn btn-primary" id="paymentContinue" type="button">Done.</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <!-- ===================== STEP 2: PROGRESS ===================== -->
   <section class="card" id="progressCard" hidden aria-labelledby="progTitle" aria-live="polite">

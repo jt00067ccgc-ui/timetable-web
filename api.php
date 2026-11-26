@@ -4,6 +4,8 @@
  */
 require_once __DIR__ . '/includes/bootstrap.php';
 
+const SCHEDULE_GENERATION_PRICE = 150;
+
 $user = current_user();
 if (!$user) json_out(['ok' => false, 'error' => 'Authentication required.'], 401);
 
@@ -156,11 +158,55 @@ case 'run': {
     ], JSON_UNESCAPED_UNICODE));
     file_put_contents("$dir/progress.json", json_encode(['status' => 'running', 'phase' => 'loading', 'generation' => 0, 'generations' => 0, 'message' => 'Starting...', 'elapsed' => 0]));
 
-    db()->prepare('INSERT INTO jobs (id,user_id,status,inst_name,sched_names,created_at) VALUES (?,?,?,?,?,?)')
-        ->execute([$id, $uid, 'running', $_FILES['instructors']['name'], json_encode(array_values($names), JSON_UNESCAPED_UNICODE), date('Y-m-d H:i:s')]);
+    $pdo = db();
+    $createdAt = date('Y-m-d H:i:s');
+    $pdo->beginTransaction();
+    try {
+        $claimFreeUse = $pdo->prepare('INSERT OR IGNORE INTO schedule_free_uses (user_id, used_at) VALUES (?, ?)');
+        $claimFreeUse->execute([$uid, $createdAt]);
+        $paymentId = null;
+        if ($claimFreeUse->rowCount() === 0) {
+            $st = $pdo->prepare('SELECT id FROM simulated_schedule_payments WHERE user_id = ? AND used_at IS NULL ORDER BY id LIMIT 1');
+            $st->execute([$uid]);
+            $paymentId = $st->fetchColumn();
+            if ($paymentId === false) {
+                $pdo->rollBack();
+                rrmdir($dir);
+                json_out([
+                    'ok' => false,
+                    'payment_required' => true,
+                    'amount' => SCHEDULE_GENERATION_PRICE,
+                    'currency' => 'PHP',
+                    'error' => 'Your free schedule generation has been used. Continue without a real payment to proceed.',
+                ], 402);
+            }
+        }
+
+        $pdo->prepare('INSERT INTO jobs (id,user_id,status,inst_name,sched_names,created_at) VALUES (?,?,?,?,?,?)')
+            ->execute([$id, $uid, 'running', $_FILES['instructors']['name'], json_encode(array_values($names), JSON_UNESCAPED_UNICODE), $createdAt]);
+        if ($paymentId !== null) {
+            $st = $pdo->prepare('UPDATE simulated_schedule_payments SET used_at = ?, job_id = ? WHERE id = ? AND user_id = ? AND used_at IS NULL');
+            $st->execute([$createdAt, $id, $paymentId, $uid]);
+            if ($st->rowCount() !== 1) {
+                throw new RuntimeException('The simulated payment could not be applied. Please try again.');
+            }
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        rrmdir($dir);
+        throw $e;
+    }
 
     start_worker($dir);
     json_out(['ok' => true, 'job' => $id]);
+}
+
+// ------------------------------------------------------ SIMULATED PAYMENT
+case 'mock_payment': {
+    db()->prepare('INSERT INTO simulated_schedule_payments (user_id, amount, currency, created_at) VALUES (?, ?, ?, ?)')
+        ->execute([$uid, SCHEDULE_GENERATION_PRICE, 'PHP', date('Y-m-d H:i:s')]);
+    json_out(['ok' => true, 'amount' => SCHEDULE_GENERATION_PRICE, 'currency' => 'PHP', 'simulated' => true]);
 }
 
 // ------------------------------------------------------------------ STATUS (polled)

@@ -41,11 +41,11 @@ The website imports instructor and schedule Excel files, generates timetables, r
 
 The initial configuration in `config.php` uses a population and generation count of 60 for faster runs. Set either value to `0` to use the engine's default parameters.
 
-## No-cost hosting
+## Railway Free demo
 
-This app needs a Linux server that can run PHP, Python background processes, and persistent local storage. Oracle Cloud's Always Free tier offers an ARM VM (up to 2 OCPUs and 12 GB RAM) and block storage within its free limits. Availability depends on the selected home region, and idle instances may be reclaimed.
+The repository includes a Docker image for Railway. Create a Railway project from the GitHub repository and let Railway build the root `Dockerfile`. Add one volume mounted at `/var/www/html/storage`, then generate a Railway domain for the web service. The container listens on Railway's `PORT` value and serves the PHP app with its Python worker.
 
-Oracle requires a credit/debit card for identity verification at signup; it says the card is not charged unless the account is upgraded. Only create resources explicitly marked **Always Free**, and do not upgrade the account if you want to avoid charges. A Linux VM also requires server setup and secure HTTPS configuration before accepting user logins.
+Railway's Free plan requires no credit card and includes $1 of usage each month, up to 0.5 GB RAM per service, and one 0.5 GB volume. Free services can sleep when idle and stop when the monthly usage credit is exhausted. This is for a demo with small schedules, not reliable production hosting. Keep one service instance because the app uses SQLite and local files. See Railway's [Free plan limits](https://docs.railway.com/pricing/free-plan).
 
 ## Create an administrator
 
@@ -101,6 +101,8 @@ Templates are available from the Import card. Files must be `.xlsx` workbooks.
 4. Review the results and any unscheduled subjects or conflicts.
 5. Select a section, instructor, or room to view its timetable.
 6. Download all schedules and the conflict report as a ZIP, or download the conflict report separately.
+
+The first schedule generation per account is free. Each later generation costs ₱150. The payment panel displays GCash and Maya graphics, but no real payment is processed.
 
 ## Account and account status
 

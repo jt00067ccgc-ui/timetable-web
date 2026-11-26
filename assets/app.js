@@ -12,7 +12,12 @@
     if (body) opts.body = body;
     const r = await fetch('api.php?' + qs, opts);
     let j; try { j = await r.json(); } catch { j = { ok: false, error: 'The server returned an invalid response.' }; }
-    if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+    if (!j.ok) {
+      const error = new Error(j.error || 'Something went wrong.');
+      error.status = r.status;
+      error.data = j;
+      throw error;
+    }
     return j;
   }
 
@@ -216,6 +221,38 @@
             (roomTypesPending ? 'Reading room types from the schedule files...' :
               (!roomTypes.length ? 'Room types could not be loaded.' : 'Enter a whole-number quantity for each room type.')))));
   }
+  function requestPaymentConfirmation(amount, currency) {
+    const modal = $('#paymentOverlay');
+    $('#paymentAmount').textContent = new Intl.NumberFormat('en-PH', {
+      style: 'currency', currency, maximumFractionDigits: 0,
+    }).format(amount);
+    modal.hidden = false;
+    document.body.classList.add('noscroll');
+
+    return new Promise(resolve => {
+      const finish = accepted => {
+        modal.hidden = true;
+        if (!$$('.modal').some(item => !item.hidden)) document.body.classList.remove('noscroll');
+        document.removeEventListener('keydown', onKeydown);
+        $('#paymentCancel').removeEventListener('click', cancel);
+        $('#paymentClose').removeEventListener('click', cancel);
+        $('#paymentContinue').removeEventListener('click', continueWithoutPayment);
+        modal.removeEventListener('click', onBackdrop);
+        $('#runBtn').focus();
+        resolve(accepted);
+      };
+      const cancel = () => finish(false);
+      const continueWithoutPayment = () => finish(true);
+      const onKeydown = event => { if (event.key === 'Escape') cancel(); };
+      const onBackdrop = event => { if (event.target === modal) cancel(); };
+      $('#paymentCancel').addEventListener('click', cancel);
+      $('#paymentClose').addEventListener('click', cancel);
+      $('#paymentContinue').addEventListener('click', continueWithoutPayment);
+      modal.addEventListener('click', onBackdrop);
+      document.addEventListener('keydown', onKeydown);
+      $('#paymentContinue').focus();
+    });
+  }
   function renderFiles() {
     $('#chipsInst').innerHTML = instFile ? chipHTML(instFile.name, 0) : '';
     $('#chipsSched').innerHTML = schedFiles.map((f, i) => chipHTML(f.name, i)).join('');
@@ -288,8 +325,19 @@
     fd.set('room_counts', JSON.stringify(roomCounts));
     $('#runBtn').disabled = true;
     try {
-      const j = await api('run', { method: 'POST', body: fd });
-      startJob(j.job);
+      let response;
+      try {
+        response = await api('run', { method: 'POST', body: fd });
+      } catch (err) {
+        if (err.status !== 402 || !err.data?.payment_required) throw err;
+        const proceed = await requestPaymentConfirmation(err.data.amount, err.data.currency);
+        if (!proceed) {
+          throw new Error('Generation canceled. No payment was recorded.');
+        }
+        await api('mock_payment', { method: 'POST' });
+        response = await api('run', { method: 'POST', body: fd });
+      }
+      startJob(response.job);
     } catch (err) { showImportError(err.message); $('#runBtn').disabled = false; }
   });
 

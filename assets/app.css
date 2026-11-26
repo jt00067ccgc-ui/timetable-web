@@ -179,6 +179,17 @@ select{min-width:200px}
 /* ---------- modal / toast ---------- */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(10,30,22,.55);display:grid;place-items:center;padding:20px}
 .modal[hidden]{display:none}
+.payment-overlay{position:fixed;inset:0;z-index:55;background:rgba(10,30,22,.62);display:grid;place-items:center;padding:20px}
+.payment-overlay[hidden]{display:none}
+.payment-dialog{border:1px solid var(--line);box-shadow:0 28px 80px rgba(10,25,42,.28)}
+.payment-methods{display:flex;justify-content:center;gap:10px;margin:12px 0}
+.payment-provider{display:flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:.95rem}
+.payment-provider svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.payment-provider.gcash{color:#0078d7}
+.payment-provider.maya{color:#008f5a}
+.payment-qr{display:grid;place-items:center;margin:14px auto;padding:12px;width:max-content;background:#fff;border:1px solid #d5dbe3;border-radius:12px}
+.payment-qr svg{display:block;width:196px;height:196px}
+.payment-notice{margin:12px 0}
 .modal-box{background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:88vh;overflow:auto}
 .modal-box.small{max-width:460px}
 .modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}

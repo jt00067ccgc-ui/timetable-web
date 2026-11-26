@@ -71,6 +71,8 @@ render_head('Generate Schedule', $user, 'home');
         <h2 id="paymentTitle">Payment required</h2>
         <button class="icon-btn" id="paymentClose" type="button" aria-label="Close payment panel">×</button>
       </div>
+      <div class="modal-body">
+        <p>Generate one more schedule for <strong id="paymentAmount">₱150</strong>.</p>
         <div class="payment-qr" aria-label="Payment QR graphic preview">
           <svg viewBox="0 0 168 168" aria-hidden="true">
             <rect width="168" height="168" fill="#fff"/>
@@ -80,9 +82,6 @@ render_head('Generate Schedule', $user, 'home');
             </g>
           </svg>
         </div>
-        <p class="muted small payment-notice" id="paymentNotice">We accept.</p>
-      <div class="modal-body">
-        <p>Generate one more schedule for <strong id="paymentAmount">₱150</strong>.</p>
         <div class="payment-methods" aria-label="Payment option graphics">
           <span class="payment-provider gcash">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
@@ -93,6 +92,7 @@ render_head('Generate Schedule', $user, 'home');
             <strong>Maya</strong>
           </span>
         </div>
+        <p class="muted small payment-notice" id="paymentNotice">No real payment is processed.</p>
         <div class="modal-actions">
           <button class="btn btn-ghost" id="paymentCancel" type="button">Cancel</button>
           <button class="btn btn-primary" id="paymentContinue" type="button">Done.</button>

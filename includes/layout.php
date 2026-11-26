@@ -13,7 +13,7 @@ function render_head(string $title, array $user, string $active): void {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/app.css?v=<?= filemtime(__DIR__ . '/../assets/app.css') ?>">
 </head>
 <body>
 <div class="app-shell" id="appShell">
@@ -95,7 +95,7 @@ function render_footer(): void { ?>
   <button class="floating-help" id="openHelpFloating" type="button" aria-label="Open help guide" aria-haspopup="dialog">?</button>
   <?php render_help_modal(); ?>
 </div>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=<?= filemtime(__DIR__ . '/../assets/app.js') ?>"></script>
 </body>
 </html>
 <?php }
